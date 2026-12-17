@@ -358,9 +358,59 @@ let SP={mode:"word",theme:"Con vật",grp:"Chào hỏi",i:0,state:"idle",fin:"",
 let DICT=null,SAMPLE=null,TTS=null,DH=false;
 (async()=>{
   try{if(window.claude&&claude.use){DICT=await claude.use("dictation");SAMPLE=await claude.use("sample");TTS=await claude.use("tts")}}catch(e){}
-  if(!DICT)DICT=makeWebDict();
+  if(!DICT)DICT=makeRecDict()||makeWebDict();
   bindDict();if(tab==="speak")drawSp();
 })();
+/* AI nghe & chấm ngay trên máy (Whisper nhỏ), micro thu qua trình duyệt */
+let ASR=null,AI_TXT="";
+function aiNote(t){AI_TXT=t;const e=document.getElementById("aiNote");if(e)e.textContent=t}
+function getAsr(){
+  if(!ASR)ASR=(async()=>{
+    aiNote("Đang tải bộ não AI (lần đầu, khoảng 40MB)…");
+    const m=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/+esm");
+    m.env.allowLocalModels=false;
+    const p=await m.pipeline("automatic-speech-recognition","Xenova/whisper-tiny.en",{progress_callback:d=>{if(d&&d.status==="progress")aiNote("Đang tải AI… "+Math.round(d.progress)+"%")}});
+    aiNote("AI đã sẵn sàng ✅ (dùng được cả khi mất mạng)");return p;
+  })().catch(e=>{ASR=null;aiNote("Chưa tải được AI (cần mạng ở lần đầu). Chị bấm tải lại nhé.");throw e});
+  return ASR;
+}
+function warmAI(){getAsr().catch(()=>{})}
+async function toPcm(blob){
+  const buf=await blob.arrayBuffer();
+  const Ctx=window.AudioContext||window.webkitAudioContext,ctx=new Ctx();
+  const ab=await new Promise((ok,no)=>{const r=ctx.decodeAudioData(buf,ok,no);if(r&&r.then)r.then(ok,no)});
+  let d=ab.getChannelData(0);const sr=ab.sampleRate;if(ctx.close)ctx.close();
+  if(sr!==16000){const n=Math.round(d.length*16000/sr),o=new Float32Array(n);for(let i=0;i<n;i++){const x=i*sr/16000,a=Math.floor(x),b=Math.min(a+1,d.length-1);o[i]=d[a]+(d[b]-d[a])*(x-a)}d=o}
+  return d;
+}
+async function transcribe(blob){
+  const pcm=await toPcm(blob),asr=await getAsr();
+  const out=await asr(pcm);
+  return String(out.text||"").replace(/[\[(][^\])]*[\])]/g," ").replace(/\s+/g," ").trim();
+}
+function setBusy(b){SP.busy=b;drawSp()}
+function makeRecDict(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))return null;
+  let hf=()=>{},hs=()=>{},rec=null,timer=null;
+  return {rec:true,onPartial:()=>{},onFinal:f=>{hf=f},onState:f=>{hs=f},
+   start(){
+    warmAI();
+    return navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+      const chunks=[];rec=new MediaRecorder(stream);
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=async()=>{
+        clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());
+        const blob=new Blob(chunks,{type:rec.mimeType||"audio/mp4"});let text="";
+        setBusy(true);
+        try{text=await transcribe(blob)}catch(e){SP.msg="AI chưa nghe được (lần đầu cần mạng để tải AI). Chị gõ lại lời bé nói ở ô bên dưới nhé."}
+        setBusy(false);if(text)hf({text});hs({state:"idle"});
+      };
+      rec.start();hs({state:"listening"});
+      timer=setTimeout(()=>{try{rec.stop()}catch(e){}},SP.mode==="sent"?8000:5000);
+    }).catch(e=>{throw {code:(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))?"not_granted":"error"}});
+   },
+   stop(){try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}}};
+}
 function makeWebDict(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
   let rec=null,hp=()=>{},hf=()=>{},hs=()=>{};
@@ -402,7 +452,7 @@ function bindDict(){
     if(state==="listening"){SP.state="listening";SP.fin="";SP.part="";SP.res=null;SP.msg="";drawSp()}
     else if(SP.state==="listening"){
       SP.state="idle";const t=(SP.fin+" "+SP.part).trim();SP.part="";
-      if(t)grade(t);else{SP.msg="Em chưa nghe rõ, bé nói lại nhé.";drawSp()}
+      if(t)grade(t);else{SP.msg=SP.msg||"Em chưa nghe rõ, bé nói lại nhé.";drawSp()}
     }
   });
 }
@@ -414,17 +464,23 @@ function micClick(){
   if(p&&p.catch)p.catch(e=>{SP.state="idle";SP.msg=(e&&e.code==="not_granted")?"Chưa cho phép micro. Chị gõ lại lời bé nói ở ô bên dưới nhé.":"Chưa bật được micro, chị thử bấm lại nhé.";drawSp()});
 }
 function typedGrade(){const v=document.getElementById("spType").value.trim();if(v)grade(v)}
-function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim()}
+const NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+const HOMO={to:"two",too:"two",for:"four",fore:"four",ate:"eight",won:"one",tree:"three"};
+function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\b(\d+)\b/g,(m,d)=>NUMW[+d]||m).replace(/\s+/g," ").trim()}
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?0:j}
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 function sim(a,b){return 1-lev(a,b)/Math.max(a.length,b.length,1)}
+function phon(w){return w.replace(/'/g,"").replace(/ph/g,"f").replace(/ck/g,"k").replace(/kn/g,"n").replace(/wr/g,"r").replace(/wh/g,"w").replace(/c(?=[aou]|$)/g,"k").replace(/c/g,"s").replace(/q/g,"k").replace(/x/g,"ks").replace(/z/g,"s").replace(/([^aeiou])e$/,"$1").replace(/(.)\1+/g,"$1").replace(/(.)[aeiouy]+/g,"$1a").replace(/^[aeiouy]+/,"a")}
+function wsim(a,b){return Math.max(sim(a,b),sim(phon(a),phon(b))*0.92)}
 function localScore(target,heard){
-  const tw=nrm(target).split(" ").filter(Boolean),hw=nrm(heard).split(" ").filter(Boolean);
+  const tw=nrm(target).split(" ").filter(Boolean);
+  const hw=nrm(heard).split(" ").filter(Boolean).map(w=>HOMO[w]&&tw.includes(HOMO[w])?HOMO[w]:w);
   if(!hw.length)return {stars:1,praise:"Em chưa nghe ra tiếng, mình thử lại nhé.",tip:""};
-  const hit=tw.filter(w=>hw.some(h=>sim(w,h)>=0.6)).length,f=hit/tw.length;
+  const miss=tw.filter(w=>!hw.some(h=>wsim(w,h)>=0.7)),f=(tw.length-miss.length)/tw.length;
   const stars=f>=0.95?5:f>=0.75?4:f>=0.5?3:f>0?2:1;
   const P=["Không sao, mình thử lại nhé!","Bé cố gắng lắm, thử thêm lần nữa nhé.","Bé nói được một phần rồi, giỏi lắm!","Gần đúng rồi, bé giỏi quá!","Tuyệt vời! Bé nói đúng rồi!"];
-  return {stars,praise:P[stars-1],tip:""};
+  const tip=(stars<5&&miss.length)?"Từ “"+miss[0]+"” mình nghe mẫu thêm vài lần rồi thử lại nhé, không cần vội.":"";
+  return {stars,praise:P[stars-1],tip};
 }
 async function grade(heard){
   const target=spT();
@@ -446,17 +502,17 @@ async function grade(heard){
 }
 function drawSp(){
   const el=document.getElementById("spCard");if(!el)return;
-  const L=spList(),c=L[SP.i%L.length],lis=SP.state==="listening",gr=SP.state==="grading",r=SP.res;
+  const L=spList(),c=L[SP.i%L.length],lis=SP.state==="listening",gr=SP.state==="grading"||!!SP.busy,r=SP.res;
   el.innerHTML=`<div class="flash"><div class="em">${c[1]}</div><div class="wd" style="font-size:${SP.mode==="sent"?30:44}px">${esc(c[0])}</div><div class="vi">${esc(c[2])}</div>
    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" onclick="say(spT(),false)">🔊 Nghe mẫu</button><button class="btn alt" onclick="say(spT(),true)">🐢 Nghe chậm</button></div>
    ${DICT?`<div style="margin:16px 0 4px"><button class="mic ${lis?"on":""}" onclick="micClick()" ${gr?"disabled":""}>${lis?"⏹":"🎤"}</button>
-     <div style="color:var(--m);font-size:15px">${lis?"Đang nghe… bé nói đi nào! (nói xong bấm lần nữa)":gr?"AI đang chấm điểm…":"Bấm micro rồi cho bé nói"}</div></div>`
+     <div style="color:var(--m);font-size:15px">${lis?"Đang nghe… bé nói đi nào! (nói xong bấm lần nữa)":SP.busy?"AI đang nghe bé nói…":gr?"AI đang chấm điểm…":"Bấm micro rồi cho bé nói"}</div>     ${(DICT&&DICT.rec&&!SAMPLE)?`<div style="margin-top:8px"><button class="btn sm alt" onclick="warmAI()">⬇️ Tải AI về máy trước (nên dùng wifi)</button><div style="font-size:13px;color:var(--m)" id="aiNote">${esc(AI_TXT)}</div></div>`:""}</div>`
    :`<p class="tip" style="margin-top:12px;text-align:left">Máy này chưa dùng được micro. Chị nghe bé nói rồi gõ lại ở ô bên dưới, AI vẫn chấm điểm được.</p>`}
    <div class="heard" id="spHeard"></div>
    ${SP.msg?`<p style="color:var(--o)">${esc(SP.msg)}</p>`:""}
    ${r?`<div class="stars">${"⭐".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div>
      <div class="res"><b>${esc(r.praise)}</b>${r.tip?`<br><span style="font-size:15px">💡 ${esc(r.tip)}</span>`:""}
-     <br><span style="font-size:13px;color:var(--m)">${r.ai?"AI chấm":"Chấm nhanh trên máy (AI chưa dùng được)"} · máy nghe được: “${esc(r.heard)}”</span></div>`:""}
+     <br><span style="font-size:13px;color:var(--m)">${r.ai?"AI chấm":"AI trên máy nghe và chấm"} · máy nghe được: “${esc(r.heard)}”</span></div>`:""}
    <div class="row" style="justify-content:center;margin-top:14px">
     <button class="btn alt" onclick="spNext(-1)">◀ Trước</button><span>${SP.i%L.length+1}/${L.length}</span><button class="btn" onclick="spNext(1)">Tiếp ▶</button></div>
    <details style="margin-top:12px;text-align:left"><summary>⌨️ Gõ lại lời bé nói (nếu micro nghe không ra)</summary><div>
