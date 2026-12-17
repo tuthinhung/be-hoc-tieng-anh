@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e8b57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bé học Anh">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Bé học tiếng Anh</title>
+<meta name="claude:search" content="Ứng dụng học tiếng Anh cho bé mầm non bắt đầu từ con số 0. Có lịch học hằng ngày để bấm hoàn thành, thẻ từ vựng có hình và giọng đọc, trò nghe và chọn hình, bảng chữ cái, tra cứu chương trình theo tháng tuổi, nhật ký theo dõi tiến độ và bảng soát chuyển giai đoạn. Giao diện xanh lá, nút lớn, dùng được trên điện thoại. Cũng gọi là app flashcard hoặc sổ theo dõi học tiếng Anh cho trẻ.">
+
+<style>
+:root{--g:#2e8b57;--g2:#e8f5ec;--y:#ffb703;--o:#fb8500;--b:#219ebc;--r:#e5484d;--t:#243b2f;--m:#6b7f73;--bg:#f6faf7;--w:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);font-size:17px;line-height:1.5}
+header{background:var(--g);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header h1{margin:0;font-size:21px}
+header .sub{font-size:14px;opacity:.95}
+nav{display:flex;position:sticky;top:0;z-index:5;background:var(--w);box-shadow:0 2px 6px #0002;overflow-x:auto}
+nav button{flex:1;min-width:84px;border:0;background:none;padding:10px 4px;font-size:14px;color:var(--m);cursor:pointer;border-bottom:4px solid transparent}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--g);font-weight:700;border-bottom-color:var(--g)}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:var(--w);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 5px #0001}
+.card h2{margin:0 0 8px;font-size:19px}
+.card h3{margin:12px 0 6px;font-size:16px}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-size:17px;background:var(--g);color:#fff;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--g2);color:var(--g)}
+.btn.warn{background:#fdeaea;color:var(--r)}
+.btn.sm{padding:7px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;background:var(--g2);color:var(--g);border-radius:20px;padding:3px 12px;font-size:14px;font-weight:600}
+.tip{background:#fff8e1;border-left:5px solid var(--y);border-radius:10px;padding:10px 12px;font-size:15px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid #e3ece6;border-radius:14px;margin-bottom:10px;cursor:pointer}
+.task.done{background:var(--g2);border-color:var(--g)}
+.task .chk{width:30px;height:30px;border-radius:50%;border:3px solid #b9cfc0;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.task.done .chk{background:var(--g);border-color:var(--g)}
+.task small{color:var(--m);display:block}
+.bar{height:16px;background:#e3ece6;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#6fcf97);width:0;transition:width .4s}
+.themes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.themes button{border:2px solid var(--g);background:#fff;color:var(--g);border-radius:20px;padding:6px 14px;font-size:15px;cursor:pointer}
+.themes button.on{background:var(--g);color:#fff}
+.flash{text-align:center;padding:18px 10px}
+.flash .em{font-size:96px;line-height:1.1}
+.flash .wd{font-size:44px;font-weight:800;color:var(--g)}
+.flash .vi{color:var(--m);font-size:18px;min-height:27px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.opts button{font-size:60px;padding:12px 0;border:3px solid #e3ece6;background:#fff;border-radius:18px;cursor:pointer}
+.opts button.ok{background:#d6f5df;border-color:var(--g)}
+.opts button.no{background:#fdeaea;border-color:var(--r)}
+.opts.txt button{font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.grid button{border:2px solid #e3ece6;background:#fff;border-radius:14px;padding:8px 2px;cursor:pointer;font-size:14px}
+.grid button b{display:block;font-size:30px}
+.grid button.known{background:#d6f5df;border-color:var(--g)}
+details{border:1px solid #dbe7df;border-radius:12px;margin-bottom:8px;background:#fff}
+summary{padding:11px 14px;font-weight:700;cursor:pointer;color:var(--g)}
+details>div{padding:0 14px 12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border:1px solid #dbe7df;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g2)}
+ul{margin:4px 0;padding-left:20px}
+input,select,textarea{font:inherit;padding:9px 10px;border:2px solid #cfe0d5;border-radius:10px;width:100%;background:#fff}
+label{font-weight:600;font-size:15px;display:block;margin:8px 0 3px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:8px}
+.chart div{flex:1;background:var(--g);border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.chart div.z{background:#d5e2d9}
+.chart-l{display:flex;gap:4px;font-size:10px;color:var(--m)}
+.chart-l span{flex:1;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--g2);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--g)}
+.stat span{font-size:13px;color:var(--m)}
+.log{border-bottom:1px solid #e3ece6;padding:8px 0;font-size:15px}
+.big{font-size:60px;text-align:center}
+.hide{display:none}
+.star{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.srch{margin-bottom:12px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--r);color:#fff;font-size:42px;cursor:pointer;box-shadow:0 4px 14px #e5484d66}
+.mic.on{background:var(--o);animation:pulse 1s infinite}
+.mic:disabled{opacity:.5}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.heard{min-height:26px;font-size:19px;color:var(--b);font-style:italic;margin:6px 0}
+.stars{font-size:44px;letter-spacing:4px}
+.res{background:var(--g2);border-radius:14px;padding:10px 12px;margin-top:8px;text-align:left}
+@media(min-width:600px){body{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Bé học tiếng Anh</h1>
+  <div class="sub" id="hdr"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+/* ============ DỮ LIỆU ============ */
+const DOC1 = "https://docs.google.com/document/d/1fNqlRuAwnYGBxqW_tqBgCGaqXzMdbnbFQUnqyogznyY/edit";
+const DOC2 = "https://docs.google.com/document/d/1psZOgIC-nIlywkNKeWv9dlRVxVI4L6p6Y59cxgqd_88/edit";
+
+const STAGES = {
+  1:{name:"Giai đoạn 1 · Tắm ngôn ngữ (48 tháng)",short:"Tắm ngôn ngữ",
+     goal:"Nghe thật nhiều, bật âm tự nhiên, nhại theo giai điệu. Chưa dạy đọc chữ.",
+     home:"15 phút mỗi ngày: nghe lại bài hát chủ đề trên lớp, xem 1 video ngắn cùng bố mẹ, nghe nhạc chữ cái (App Bricks)."},
+  2:{name:"Giai đoạn 2 · Khởi động Phonics (54 tháng)",short:"Khởi động Phonics",
+     goal:"Nhận biết âm chữ cái, âm đầu của từ, ghép vần ngắn (c-a-t, d-o-g).",
+     home:"15–20 phút mỗi ngày: chơi game và luyện phát âm trên App Bricks First Phonics, xem lại 1 tập Gogo / Wow English trong tuần."},
+  3:{name:"Giai đoạn 3 · Bật nói & Tiền tiểu học (60 tháng)",short:"Bật nói",
+     goal:"Nói tròn câu, trả lời What / Where / Who / How many / Can…?, tự kể lại câu chuyện.",
+     home:"20 phút mỗi ngày: 10 phút luyện phát âm, ghép chữ, chơi game theo bài tuần; 10 phút xem lại video Heinemann GK (nói theo, tự kể lại, bố mẹ quay clip 1 phút) xen 1 tập Gogo / Wow English."}
+};
+function stageOf(m){return m>=60?3:m>=54?2:1}
+
+const PRINCIPLES = [
+ "Kiên nhẫn, nương theo sở thích của con. Trẻ dưới 6 tuổi tập trung ngắn, ưu tiên video dưới 5 phút. Tuyệt đối không ép buộc.",
+ "Nghe thụ động 4–6 tháng đầu: bật loa lúc chơi, ăn, thức dậy, chuẩn bị ngủ. Mục tiêu là bé bật âm tự nhiên, nhại giai điệu. Nhại được 70–80% là rất tốt.",
+ "Sau khi bé có phản xạ bật âm: chuyển sang nghe chủ động, xem video ngữ cảnh ngắn, lồng tiếng, nhại lời nhân vật, tương tác cùng sách và app.",
+ "Quy tắc vàng: KHÔNG ngắt lời, KHÔNG sửa phát âm gay gắt. Để não bé tự so sánh và tự điều chỉnh nhờ nghe chuẩn mỗi ngày.",
+ "Chưa dạy đọc chữ khi bé chưa đủ 54 tháng hoặc chưa qua giai đoạn làm quen âm đơn. Giai đoạn đầu: Tai nghe – Mắt nhìn – Miệng bật âm.",
+ "Chia 45–60 phút/ngày thành 3 cữ (sáng – chiều – tối), đừng bắt bé ngồi liền 1 tiếng.",
+ "Mỗi phần chỉ chọn 1–2 bộ học liệu hợp sở thích của bé, không học dồn tất cả cùng lúc."
+];
+
+const WEEK = [
+ // Chủ nhật = 0
+ {d:"Chủ nhật",m:"Loa Audio: Nghe tự do",a:"Hoạt động dã ngoại / Tự do xem chủ đề con thích",e:"Đọc truyện tranh / sách tranh cùng mẹ (Bedtime story)"},
+ {d:"Thứ 2",m:"Loa Audio: Big Wheel / Pandy Panda",a:"Xem 1 tập Disney Star and Friends + múa hát theo nhạc",e:"Nhận diện Phonics âm đơn (CD 1-1 / Thẻ âm đơn)"},
+ {d:"Thứ 3",m:"Loa Audio: Nhạc Collins",a:"Chơi game trên Khan Academy Kids (15 phút)",e:"Làm 1–2 trang Activity Book (tô màu / nối hình)"},
+ {d:"Thứ 4",m:"Loa Audio: Big Wheel",a:"Xem 1 tập Alphablocks (tập trung 1 âm đơn)",e:"Tương tác sách Total Reading K cùng mẹ"},
+ {d:"Thứ 5",m:"Loa Audio: Nhạc First Friends",a:"Tập lồng tiếng / đóng vai nhân vật với Little Bug",e:"Học 1 bài trên Reading Eggs hoặc 4 Step Phonics"},
+ {d:"Thứ 6",m:"Loa Audio: Pandy Panda / Collins",a:"Video thủ công / vẽ tranh bằng tiếng Anh",e:"Ôn lại các âm đơn đã học qua Flashcard"},
+ {d:"Thứ 7",m:"Loa Audio: Bài hát con yêu thích nhất tuần",a:"Xem video hoạt hình / chuyện kể Little Bug",e:"Chơi game ghép âm / đố vui cùng ba mẹ"}
+];
+
+const THEMES = {
+ "Con vật":[["cat","🐱","con mèo"],["dog","🐶","con chó"],["bird","🐦","con chim"],["fish","🐟","con cá"],["rabbit","🐰","con thỏ"],["duck","🦆","con vịt"],["cow","🐮","con bò"],["pig","🐷","con heo"],["elephant","🐘","con voi"],["monkey","🐵","con khỉ"]],
+ "Màu sắc":[["red","🔴","màu đỏ"],["blue","🔵","màu xanh dương"],["yellow","🟡","màu vàng"],["green","🟢","màu xanh lá"],["orange","🟠","màu cam"],["purple","🟣","màu tím"],["black","⚫","màu đen"],["white","⚪","màu trắng"]],
+ "Trái cây":[["apple","🍎","quả táo"],["banana","🍌","quả chuối"],["orange fruit","🍊","quả cam"],["grapes","🍇","nho"],["strawberry","🍓","dâu tây"],["watermelon","🍉","dưa hấu"],["pineapple","🍍","quả dứa"],["mango","🥭","quả xoài"]],
+ "Gia đình":[["mommy","👩","mẹ"],["daddy","👨","bố"],["baby","👶","em bé"],["grandma","👵","bà"],["grandpa","👴","ông"],["boy","👦","bé trai"],["girl","👧","bé gái"]],
+ "Cơ thể":[["eyes","👀","đôi mắt"],["ear","👂","cái tai"],["nose","👃","cái mũi"],["mouth","👄","cái miệng"],["hand","✋","bàn tay"],["foot","🦶","bàn chân"]],
+ "Hành động":[["run","🏃","chạy"],["jump","🤸","nhảy"],["clap","👏","vỗ tay"],["sleep","😴","ngủ"],["eat","🍽️","ăn"],["drink","🥤","uống"],["sing","🎤","hát"],["swim","🏊","bơi"]],
+ "Số đếm":[["one","1️⃣","số 1"],["two","2️⃣","số 2"],["three","3️⃣","số 3"],["four","4️⃣","số 4"],["five","5️⃣","số 5"],["six","6️⃣","số 6"],["seven","7️⃣","số 7"],["eight","8️⃣","số 8"],["nine","9️⃣","số 9"],["ten","🔟","số 10"]],
+ "Đồ ăn uống":[["milk","🥛","sữa"],["water","💧","nước"],["rice","🍚","cơm"],["bread","🍞","bánh mì"],["egg","🥚","quả trứng"],["cake","🍰","bánh ngọt"],["ice cream","🍦","kem"],["juice","🧃","nước ép"],["carrot","🥕","cà rốt"],["tomato","🍅","cà chua"],["potato","🥔","khoai tây"],["corn","🌽","ngô"]],
+ "Đồ chơi & đồ dùng":[["ball","⚽","quả bóng"],["doll","🪆","búp bê"],["teddy bear","🧸","gấu bông"],["car","🚗","xe ô tô"],["book","📖","quyển sách"],["pencil","✏️","bút chì"],["bag","🎒","cặp sách"],["crayon","🖍️","bút màu"],["balloon","🎈","bóng bay"],["kite","🪁","con diều"],["block","🧱","khối xếp hình"],["drum","🥁","cái trống"]],
+ "Trong nhà":[["bed","🛏️","cái giường"],["chair","🪑","cái ghế"],["door","🚪","cửa ra vào"],["window","🪟","cửa sổ"],["lamp","💡","bóng đèn"],["cup","🥤","cái cốc"],["spoon","🥄","cái thìa"],["bowl","🥣","cái bát"],["toothbrush","🪥","bàn chải đánh răng"],["soap","🧼","xà phòng"],["TV","📺","ti vi"],["clock","🕒","đồng hồ"]],
+ "Quần áo":[["shirt","👕","áo sơ mi"],["pants","👖","quần dài"],["dress","👗","váy"],["shoes","👟","đôi giày"],["socks","🧦","đôi tất"],["hat","🧢","cái mũ"],["coat","🧥","áo khoác"],["glasses","👓","kính"]],
+ "Phương tiện":[["bus","🚌","xe buýt"],["train","🚆","tàu hỏa"],["plane","✈️","máy bay"],["boat","⛵","thuyền"],["bike","🚲","xe đạp"],["truck","🚚","xe tải"],["taxi","🚕","xe taxi"],["helicopter","🚁","trực thăng"],["fire truck","🚒","xe cứu hỏa"]],
+ "Thời tiết & thiên nhiên":[["sun","☀️","mặt trời"],["moon","🌙","mặt trăng"],["star","⭐","ngôi sao"],["cloud","☁️","đám mây"],["rain","🌧️","mưa"],["snow","❄️","tuyết"],["tree","🌳","cái cây"],["flower","🌸","bông hoa"],["rainbow","🌈","cầu vồng"],["wind","💨","gió"]],
+ "Cảm xúc":[["happy","😀","vui"],["sad","😢","buồn"],["angry","😠","giận"],["sleepy","🥱","buồn ngủ"],["scared","😨","sợ"],["surprised","😮","ngạc nhiên"],["hungry","🤤","đói"],["love","❤️","yêu thương"]],
+ "Hình khối":[["circle","⭕","hình tròn"],["square","🟦","hình vuông"],["triangle","🔺","hình tam giác"],["heart","💖","hình trái tim"],["star shape","⭐","hình ngôi sao"],["diamond","🔷","hình thoi"]],
+ "Động vật nuôi & rừng":[["horse","🐴","con ngựa"],["sheep","🐑","con cừu"],["chicken","🐔","con gà"],["frog","🐸","con ếch"],["bear","🐻","con gấu"],["lion","🦁","sư tử"],["tiger","🐯","con hổ"],["giraffe","🦒","hươu cao cổ"],["snake","🐍","con rắn"],["butterfly","🦋","con bướm"],["turtle","🐢","con rùa"],["bee","🐝","con ong"]]
+};
+THEMES["Con vật"].push(["mouse","🐭","con chuột"],["panda","🐼","gấu trúc"]);
+THEMES["Trái cây"].push(["pear","🍐","quả lê"],["peach","🍑","quả đào"],["lemon","🍋","quả chanh"],["cherry","🍒","quả anh đào"]);
+THEMES["Cơ thể"].push(["head","🙂","cái đầu"],["hair","💇","tóc"],["tooth","🦷","cái răng"],["leg","🦵","cái chân"],["arm","💪","cánh tay"]);
+THEMES["Hành động"].push(["walk","🚶","đi bộ"],["dance","💃","nhảy múa"],["read","📖","đọc"],["draw","🎨","vẽ"],["cry","😭","khóc"],["laugh","😂","cười"],["wash","🧼","rửa"],["throw","🤾","ném"]);
+const LETTERS = [["A","apple","🍎"],["B","ball","⚽"],["C","cat","🐱"],["D","dog","🐶"],["E","egg","🥚"],["F","fish","🐟"],["G","goat","🐐"],["H","hat","🎩"],["I","igloo","🛖"],["J","jam","🍯"],["K","kite","🪁"],["L","lion","🦁"],["M","moon","🌙"],["N","nest","🪺"],["O","octopus","🐙"],["P","pig","🐷"],["Q","queen","👸"],["R","rain","🌧️"],["S","sun","☀️"],["T","tree","🌳"],["U","umbrella","☂️"],["V","van","🚐"],["W","watch","⌚"],["X","fox","🦊"],["Y","yo-yo","🪀"],["Z","zebra","🦓"]];
+
+const REF = {
+ 1:{fw:["<b>Giáo trình chính:</b> Pippa and Pop (Level 1) – NXB Đại học Cambridge.",
+  "<b>Big Wheel (Level 1):</b> mở rộng từ vựng qua thẻ hình vòng xoay và hoạt động thủ công / vận động tinh.",
+  "<b>Super Simple Songs & Steve and Maggie (Wow English):</b> luyện nhịp điệu, ngữ điệu tự nhiên và phản xạ nghe – làm theo hiệu lệnh (TPR) qua video ngắn.",
+  "<b>App Bricks (Alphabet Songs):</b> nghe hát làm quen âm thanh 26 chữ cái một cách thụ động, chưa ép mặt chữ hay ghép vần."],
+  tt:[["Buổi 1 trên lớp (VD: Thứ 3) – 60 phút","10p Warm-up & vận động theo nhạc · 25p Từ vựng & mẫu câu giao tiếp chủ đề · 15p Trò chơi tương tác & thủ công / tô màu · 10p Nghe hát làm quen âm thanh chữ cái","Super Simple Songs, Pippa and Pop 1 (Unit chính), Big Wheel 1 (Flashcards / Craft), App Bricks (Alphabet Chant)"],
+      ["Buổi 2 trên lớp (VD: Thứ 6) – 60 phút","10p Ôn phản xạ nhanh · 25p Kể chuyện tương tác & đóng vai · 15p Nhận diện âm thanh môi trường · 10p Xem trích đoạn phim ngắn & hỏi đáp","Steve and Maggie (Wow English), Pippa and Pop 1 (Story), Big Wheel 1 (Audio / Game), Wow English (clip 3–5 phút)"],
+      ["Tại nhà (hằng ngày) – 15 phút","Nghe lại bài hát chủ đề trên lớp · Xem 1 video ngắn tương tác cùng bố mẹ","App Bricks (nghe nhạc chữ cái), Super Simple Songs / Wow English"]]},
+ 2:{fw:["<b>Giáo trình chính:</b> Pippa and Pop (Level 2) + Bricks Spotlight on First Phonics (Levels 1–2).",
+  "<b>Big Wheel (Level 2):</b> củng cố cấu trúc câu hỏi – đáp theo chủ đề.",
+  "<b>Gogo's Adventures with English (Tập 1–15) & Wow English:</b> luyện nghe hội thoại tự nhiên, có ngữ cảnh hài hước, dễ nhớ.",
+  "<b>App Bricks (First Phonics / Bricks Edu):</b> học âm chữ cái (Letter Sounds), nhận diện âm đầu (Beginning Sounds), ghép vần CVC ngắn (c-a-t, d-o-g)."],
+  tt:[["Buổi 1 trên lớp (VD: Thứ 3) – 60 phút","10p Warm-up & ôn từ vựng qua video · 25p Phát triển từ vựng & mẫu câu giao tiếp · 25p Học âm mới & luyện nhận diện âm đầu","Wow English, Pippa and Pop 2 + Big Wheel 2, Bricks First Phonics 1–2 + CD-ROM"],
+      ["Buổi 2 trên lớp (VD: Thứ 6) – 60 phút","10p Trò chơi ghép âm (Blending Game) · 25p Đọc truyện vần điệu & tập tô nét chữ · 15p Kể chuyện & luyện hội thoại theo phim · 10p Giao nhiệm vụ trên App","Thẻ âm Bricks Phonics, Bricks First Phonics 1–2 (Storybook), Gogo's Adventures (1 tập ngắn), App Bricks"],
+      ["Tại nhà (hằng ngày) – 15–20 phút","Chơi game tương tác & luyện phát âm trên App · Xem lại tập phim Gogo / Wow English trong tuần","App Bricks (First Phonics), Gogo's Adventures with English"]]},
+ 3:{fw:["<b>Trục 1 – Giao tiếp & từ vựng chủ đề:</b> Pippa and Pop (Level 3) + Big Wheel (Level 3), hoàn thiện khung kiến thức mầm non Cambridge.",
+  "<b>Trục 2 – Đọc giải mã chuẩn Mỹ:</b> Bricks Spotlight on First Phonics (Levels 3–5) + App Bricks: nguyên âm dài, phụ âm ghép, đọc truyện Decodable Stories.",
+  "<b>Trục 3 – Bật nói, phản xạ hỏi – đáp & kể chuyện:</b> Heinemann GK (video 70 tập) luyện nói tròn câu, trả lời What / Where / Who / How many / Can…?; Gogo's Adventures (Tập 16–39) & Wow English rèn ngữ điệu, đóng vai."],
+  tt:[["Buổi 1 trên lớp (VD: Thứ 3) – 60 phút","10p Warm-up & kiểm tra phản xạ hỏi – đáp · 20p Từ vựng chủ đề & cấu trúc giao tiếp · 20p Phonics nâng cao (Long Vowels / Blends) · 10p Xem Heinemann GK, dừng hình Q&A (Bước 1 & 2)","Heinemann GK (ôn bài cũ), Pippa and Pop 3 + Big Wheel 3, Bricks First Phonics 3–5 + CD-ROM"],
+      ["Buổi 2 trên lớp (VD: Thứ 6) – 60 phút","10p Tắt tiếng video – bé kể chuyện & lồng tiếng (Bước 3 & 4) · 20p Đọc truyện vần điệu & Sight Words · 20p Xem Gogo / Wow English – đóng vai hội thoại · 10p Tổng kết tuần & nhiệm vụ về nhà","Video Heinemann GK (Mute & Retell), Bricks First Phonics 3–5 (Storybook), Gogo's Adventures / Wow English, App Bricks"],
+      ["Tại nhà (hằng ngày) – 20 phút","10p Luyện phát âm, ghép chữ, chơi game theo bài tuần · 10p Xem lại video Heinemann GK (nói theo, tự kể lại, bố mẹ quay clip 1 phút) xen 1 tập Gogo / Wow English","App Bricks (First Phonics), Heinemann GK (1–2 tập/tuần), Gogo's Adventures / Wow English"]]}
+};
+const FOUR_STEPS = [
+ ["Nghe – Chạm nhịp (Watch & Echo)","Bé xem trọn video Heinemann GK (1–2 phút), nghe rõ ngữ điệu và nhắc lại đồng thanh theo đúng nhịp câu."],
+ ["Dừng hình – Bật phản xạ (Pause & Q&A)","Dừng video ở khung hình quan trọng và hỏi nhanh: “Look! What can the boy see?”, “Is it big or small?”, “Where is the cat?”. Bé phải trả lời hoàn chỉnh, không chỉ gật / lắc hay nói 1 từ."],
+ ["Tắt tiếng – Kể chuyện / Lồng tiếng (Mute & Retell)","Tắt âm thanh video (hoặc lật bộ tranh truyện), để bé tự làm “người kể chuyện” theo trí nhớ và mẫu câu vừa nạp."],
+ ["Liên hệ bản thân (Personalize & Speak)","Mở rộng sang đời thực của bé. Ví dụ video nói “I like to eat apples”, bé tự nghĩ 2–3 câu về món ăn, đồ chơi, thú cưng của mình."]
+];
+const MATERIALS = [
+ ["Nghe – nói & giao tiếp ban đầu","Ưu tiên Big Wheel (Macmillan) + Collins, kết hợp lồng tiếng Little Bug. Pippa and Pop Level 1 cho bé mới làm quen (nghe audio truyện, bài hát chủ đề, làm quen âm đơn, Activity Book). Chuyển lên Pippa and Pop Level 2 khi bé nhại âm tốt và nhận diện xong các nhóm âm đơn cơ bản. Thêm: Phonics Sound Great 1 & Word Family, Single Letter-Sounds Book, L1 Word Families 20, Wow English, Little Fox, Gogo Adventure, Gogo Love."],
+ ["Làm quen Phonics (âm đơn)","Dành cho bé đã nghe thụ động tối thiểu 3–4 tháng. CD-ROM 1 (luyện âm cơ bản), CD Phonics bổ trợ, học liệu âm đơn, video Alphablocks (hình ảnh trực quan), tài liệu Reading Eggs Phonics 1 và 2."],
+ ["Sách tương tác","Bộ Total Reading K (có file hướng dẫn cách dạy)."],
+ ["Ứng dụng gợi ý","<b>4 Step Phonics for Kids</b> (miễn phí): phát âm, âm đơn, chủ đề cơ bản, bé 4–6 tuổi.<br><b>Khan Academy Kids</b> (miễn phí): chuẩn quốc tế, vừa học vừa chơi.<br><b>Starfall</b> (web / app): phonics bài bản bé 4–8 tuổi, phí rẻ (khoảng 220k/năm).<br><b>Reading Eggs</b> (trả phí, chuẩn Úc): ngôn ngữ và toán cho mầm non, tiểu học.<br><b>App Bricks</b>: Alphabet Songs, First Phonics."],
+ ["Tài liệu Bricks First Phonics & Pippa and Pop","Spotlight on First Phonics 1 và 2: Resources, Storybook, Student's Book, Workbook. Pippa and Pop. Big Wheel. (Link tải nằm trong file gốc của chị.)"]
+];
+const READY = {
+ 1:{title:"Sẵn sàng lên Giai đoạn 2 (Khởi động Phonics)",items:["Bé đã nghe thụ động đều đặn ít nhất 4–6 tháng","Bé nhại lại được khoảng 70–80% giai điệu, ngữ điệu bài hát","Bé làm theo được hiệu lệnh đơn giản (TPR: stand up, clap, jump…)","Bé nhận ra các bài hát chữ cái, hát theo được","Bé đủ 54 tháng tuổi (hoặc gần đủ và đang rất hứng thú)"]},
+ 2:{title:"Sẵn sàng lên Giai đoạn 3 (Bật nói & Tiền tiểu học)",items:["Bé nhận ra âm các chữ cái (Letter Sounds)","Bé nói được âm đầu của từ (Beginning Sounds)","Bé ghép được vần CVC ngắn (c-a-t, d-o-g)","Bé trả lời được câu hỏi ngắn What / Where bằng một câu","Bé nhắc lại được video 1–2 phút theo đúng nhịp câu","Bé đủ 60 tháng tuổi (hoặc gần đủ)"]},
+ 3:{title:"Mục tiêu hoàn thành Giai đoạn 3",items:["Bé trả lời được What / Where / Who / How many / Can…?","Bé tự kể lại được câu chuyện theo tranh (Mute & Retell)","Bé tự nói được 2–3 câu về đồ chơi, món ăn, thú cưng của mình","Bé đọc được nguyên âm dài, phụ âm ghép cơ bản","Bé đọc được truyện decodable ngắn và Sight Words"]}
+};
+
+/* ============ TRẠNG THÁI ============ */
+const KEY="beHocTiengAnh_v1";
+let S = load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){s.speak=s.speak||[];return s}}catch(e){}
+  return {name:"Bé",months:48,setDate:today(),checks:{},logs:[],words:{},ready:{},speak:[]};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function curMonths(){
+  const a=new Date(S.setDate+"T00:00:00"),b=new Date();
+  let diff=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
+  if(b.getDate()<a.getDate())diff--;
+  return S.months+Math.max(0,diff);
+}
+function ageText(m){const y=Math.floor(m/12),r=m%12;return y+" tuổi"+(r?" "+r+" tháng":"")+" ("+m+" tháng)"}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ============ ÂM THANH ============ */
+function speak(text,slow){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.6:0.8;u.pitch=1.1;
+  const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=()=>{};
+
+/* ============ GIAO DIỆN CHUNG ============ */
+const TABS=[["today","📅","Hôm nay"],["play","🎈","Học & chơi"],["speak","🎤","Tập nói"],["ref","📚","Tra cứu"],["track","📈","Theo dõi"],["move","🚀","Chuyển mốc"]];
+let tab="today";
+function renderNav(){
+  document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join("");
+  const m=curMonths();
+  document.getElementById("hdr").textContent=S.name+" · "+ageText(m)+" · "+STAGES[stageOf(m)].short;
+}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function render(){
+  renderNav();
+  const f={today:vToday,play:vPlay,speak:vSpeak,ref:vRef,track:vTrack,move:vMove}[tab];
+  document.getElementById("main").innerHTML=f();
+  if(tab==="play")playInit();
+  if(tab==="speak")drawSp();
+}
+
+/* ============ HÔM NAY ============ */
+function tasksFor(date){
+  const dt=new Date(date+"T00:00:00"),w=WEEK[dt.getDay()],st=stageOf(curMonths());
+  return [
+   {id:"m",ic:"🌅",t:"Sáng · Tắm ngôn ngữ (15–20 phút)",d:w.m+". Bật loa lúc bé thức dậy, ăn sáng, chuẩn bị đi học."},
+   {id:"a",ic:"☀️",t:"Chiều · Vừa học vừa chơi (15 phút)",d:w.a},
+   {id:"e",ic:"🌙",t:"Tối · Tương tác (15–20 phút)",d:w.e},
+   {id:"h",ic:"🏠",t:"Bài tại nhà theo mốc tuổi",d:STAGES[st].home}
+  ];
+}
+function vToday(){
+  const d=today(),ts=tasksFor(d),ck=S.checks[d]||{},n=ts.filter(t=>ck[t.id]).length;
+  const dt=new Date(),w=WEEK[dt.getDay()],st=stageOf(curMonths());
+  const tip=PRINCIPLES[(dt.getDate()+dt.getMonth())%PRINCIPLES.length];
+  return `<div class="card"><h2>Hôm nay · ${w.d}, ${dt.getDate()}/${dt.getMonth()+1}</h2>
+   <div class="row" style="justify-content:space-between"><span>Đã xong <b>${n}/${ts.length}</b> việc</span><span class="pill">${STAGES[st].short}</span></div>
+   <div class="bar" style="margin-top:6px"><i style="width:${n/ts.length*100}%"></i></div>
+   ${n===ts.length?'<p style="margin:8px 0 0">🎉 Tuyệt vời! Hôm nay bé học xong rồi.</p>':""}</div>
+  <div class="card"><h2>Việc của bé hôm nay</h2>
+   ${ts.map(t=>`<div class="task ${ck[t.id]?"done":""}" onclick="toggle('${t.id}')"><div class="chk">${ck[t.id]?"✓":""}</div><div><b>${t.ic} ${t.t}</b><small>${esc(t.d)}</small></div></div>`).join("")}
+   <p style="font-size:14px;color:var(--m);margin:4px 0 0">Bé không hợp tác thì đổi sang nhân vật hoặc bài hát bé thích, đừng ép.</p></div>
+  <div class="card"><div class="tip">💡 <b>Nhắc ba mẹ:</b> ${esc(tip)}</div></div>
+  <div class="card"><h2>Mục tiêu giai đoạn này</h2><p style="margin:0">${STAGES[st].goal}</p>
+   <div class="row" style="margin-top:10px"><button class="btn" onclick="go('track')">📝 Ghi nhật ký hôm nay</button><button class="btn alt" onclick="go('play')">🎈 Cho bé chơi</button></div></div>`;
+}
+function toggle(id){
+  const d=today();S.checks[d]=S.checks[d]||{};S.checks[d][id]=!S.checks[d][id];save();render();
+}
+
+/* ============ HỌC & CHƠI ============ */
+let P={mode:"cards",theme:"Con vật",i:0,q:null,score:0,total:0};
+function vPlay(){
+  const themes=Object.keys(THEMES);
+  return `<div class="card"><div class="row">
+   <button class="btn ${P.mode==="cards"?"":"alt"}" onclick="pm('cards')">🃏 Thẻ từ</button>
+   <button class="btn ${P.mode==="quiz"?"":"alt"}" onclick="pm('quiz')">🎯 Nghe và chọn</button>
+   <button class="btn ${P.mode==="abc"?"":"alt"}" onclick="pm('abc')">🔤 Chữ cái</button></div></div>
+   ${P.mode==="abc"?"":`<div class="themes">${themes.map(t=>`<button class="${t===P.theme?"on":""}" onclick="pt('${t}')">${t}</button>`).join("")}</div>`}
+   <div id="playArea"></div>`;
+}
+function pm(m){P.mode=m;P.i=0;P.q=null;render()}
+function pt(t){P.theme=t;P.i=0;P.q=null;render()}
+function playInit(){
+  const a=document.getElementById("playArea");
+  if(P.mode==="cards")cards(a);else if(P.mode==="quiz")quiz(a);else abc(a);
+}
+function wk(w){return S.words[w]||(S.words[w]={ok:0,known:false})}
+function cards(a){
+  const L=THEMES[P.theme],c=L[P.i%L.length],k=(S.words[c[0]]||{}).known;
+  a.innerHTML=`<div class="card flash"><div class="em">${c[1]}</div><div class="wd">${c[0]}</div><div class="vi">${c[2]}</div>
+   <div class="row" style="justify-content:center;margin-top:10px">
+    <button class="btn" onclick="speak('${c[0]}')">🔊 Nghe</button>
+    <button class="btn alt" onclick="speak('${c[0]}',true)">🐢 Nghe chậm</button></div>
+   <div class="row" style="justify-content:center;margin-top:10px">
+    <button class="btn alt" onclick="P.i=(P.i-1+${L.length})%${L.length};playInit()">◀ Trước</button>
+    <span>${P.i%L.length+1}/${L.length}</span>
+    <button class="btn alt" onclick="P.i=(P.i+1)%${L.length};playInit()">Sau ▶</button></div>
+   <div style="margin-top:12px"><button class="btn sm ${k?"":"alt"}" onclick="markKnown('${c[0]}')">${k?"⭐ Bé đã nói được":"☆ Bấm khi bé tự nói được từ này"}</button></div></div>
+   <div class="card"><h3 style="margin-top:0">Từ bé đã biết trong chủ đề (${L.filter(x=>(S.words[x[0]]||{}).known).length}/${L.length})</h3>
+   <div class="grid">${L.map((x,j)=>`<button class="${(S.words[x[0]]||{}).known?"known":""}" onclick="P.i=${j};playInit();speak('${x[0]}')"><b>${x[1]}</b>${x[0]}</button>`).join("")}</div></div>`;
+}
+function markKnown(w){const o=wk(w);o.known=!o.known;save();playInit()}
+function quiz(a){
+  if(!P.q){
+    const L=THEMES[P.theme].slice();
+    const ans=L[Math.floor(Math.random()*L.length)];
+    const others=L.filter(x=>x!==ans).sort(()=>Math.random()-.5).slice(0,2);
+    P.q={ans,opts:[ans,...others].sort(()=>Math.random()-.5),done:false};
+    setTimeout(()=>speak(ans[0]),300);
+  }
+  const q=P.q;
+  a.innerHTML=`<div class="card" style="text-align:center"><div class="big">🎧</div>
+   <p style="margin:0 0 8px"><b>Bé nghe và chạm vào hình đúng nhé!</b></p>
+   <div class="row" style="justify-content:center"><button class="btn" onclick="speak('${q.ans[0]}')">🔊 Nghe lại</button></div>
+   <div class="opts" id="opts">${q.opts.map((o,i)=>`<button onclick="pick(${i})">${o[1]}</button>`).join("")}</div>
+   <p id="fb" style="font-size:22px;min-height:34px;margin:12px 0 0"></p>
+   <p style="color:var(--m);margin:4px 0">Điểm: ${P.score}/${P.total}</p></div>`;
+}
+function pick(i){
+  const q=P.q;if(q.done)return;
+  const btns=document.querySelectorAll("#opts button"),o=q.opts[i],fb=document.getElementById("fb");
+  if(o===q.ans){
+    q.done=true;P.score++;P.total++;btns[i].classList.add("ok");
+    const w=wk(q.ans[0]);w.ok++;if(w.ok>=3)w.known=true;save();
+    fb.innerHTML='<span class="star">⭐ Giỏi quá! '+q.ans[0]+'</span>';speak("Good job! "+q.ans[0]);
+    setTimeout(()=>{P.q=null;playInit()},1800);
+  }else{
+    btns[i].classList.add("no");btns[i].disabled=true;fb.textContent="Thử lại nhé, nghe kỹ nào 🙂";
+    if(!q.miss){q.miss=true;P.total++}
+    setTimeout(()=>speak(q.ans[0],true),500);
+  }
+}
+function abc(a){
+  const stg=stageOf(curMonths());
+  a.innerHTML=`<div class="card"><div class="tip">${stg===1?"Bé chưa tới 54 tháng nên chỉ cần <b>nghe</b> bài hát và âm chữ cái, chưa cần học mặt chữ hay ghép vần. Bấm chữ để nghe cho vui thôi nhé.":"Bé nghe âm và từ ví dụ, rồi nhại theo. Bố mẹ đừng sửa gay gắt."}</div></div>
+   <div class="card"><div class="grid">${LETTERS.map(l=>`<button onclick="speak('${l[0]}. ${l[1]}',true)"><b>${l[0]}${l[0].toLowerCase()}</b>${l[2]} ${l[1]}</button>`).join("")}</div></div>`;
+}
+
+/* ============ TẬP NÓI (có AI chấm) ============ */
+const SENTENCES={
+ "Chào hỏi":[["Hello!","👋","Xin chào"],["Good morning!","🌅","Chào buổi sáng"],["Goodbye!","👋","Tạm biệt"],["Thank you!","🙏","Cảm ơn"],["Good night!","🌙","Chúc ngủ ngon"],["I am happy.","😀","Con vui"]],
+ "Em thích / em có":[["I like apples.","🍎","Con thích táo"],["I like my dog.","🐶","Con thích chó của con"],["I see a cat.","🐱","Con thấy một con mèo"],["I have a ball.","⚽","Con có một quả bóng"],["This is my mom.","👩","Đây là mẹ của con"],["I can jump.","🤸","Con biết nhảy"],["I can run.","🏃","Con biết chạy"]],
+ "Hỏi – đáp":[["What is this?","❓","Đây là gì?"],["It is a banana.","🍌","Đó là quả chuối"],["Where is the cat?","🐱","Con mèo ở đâu?"],["I am five.","🖐️","Con năm tuổi"],["Can you jump?","🤸","Con nhảy được không?"],["Yes, I can!","👍","Vâng, con làm được!"]],
+ "Màu & số":[["It is red.","🔴","Nó màu đỏ"],["Blue sky.","🔵","Bầu trời xanh"],["I see two ducks.","🦆","Con thấy hai con vịt"],["One, two, three.","🔢","Một, hai, ba"],["Three red apples.","🍎","Ba quả táo đỏ"]]
+};
+let SP={mode:"word",theme:"Con vật",grp:"Chào hỏi",i:0,state:"idle",fin:"",part:"",res:null,msg:""};
+let DICT=null,SAMPLE=null,TTS=null,DH=false;
+(async()=>{
+  try{if(window.claude&&claude.use){DICT=await claude.use("dictation");SAMPLE=await claude.use("sample");TTS=await claude.use("tts")}}catch(e){}
+  if(!DICT)DICT=makeWebDict();
+  bindDict();if(tab==="speak")drawSp();
+})();
+function makeWebDict(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,hp=()=>{},hf=()=>{},hs=()=>{};
+  return {onPartial:f=>{hp=f},onFinal:f=>{hf=f},onState:f=>{hs=f},
+   start(){return new Promise((res,rej)=>{
+    rec=new R();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;
+    rec.onstart=()=>{hs({state:"listening"});res()};
+    rec.onresult=e=>{let fin="",par="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}if(par)hp({text:par});if(fin)hf({text:fin})};
+    rec.onerror=e=>{rej({code:e.error==="not-allowed"?"not_granted":e.error});hs({state:"idle"})};
+    rec.onend=()=>hs({state:"idle"});
+    rec.start()})},
+   stop(){try{rec&&rec.stop()}catch(e){}}};
+}
+function spList(){
+  return SP.mode==="word"?THEMES[SP.theme]:SENTENCES[SP.grp];
+}
+function spT(){const L=spList();return L[SP.i%L.length][0]}
+function say(t,slow){
+  if(TTS){try{TTS.speak(t,{language:"en",rate:slow?0.75:0.9}).catch(()=>speak(t,slow));return}catch(e){}}
+  speak(t,slow);
+}
+function vSpeak(){
+  const keys=SP.mode==="word"?Object.keys(THEMES):Object.keys(SENTENCES),cur=SP.mode==="word"?SP.theme:SP.grp;
+  return `<div class="card"><div class="row">
+   <button class="btn ${SP.mode==="word"?"":"alt"}" onclick="spMode('word')">🗣️ Tập nói từ</button>
+   <button class="btn ${SP.mode==="sent"?"":"alt"}" onclick="spMode('sent')">💬 Tập nói câu ngắn</button></div>
+   <p style="font-size:14px;color:var(--m);margin:8px 0 0">Bé nghe mẫu, rồi bấm micro và nói. AI sẽ khen và chấm sao. Ba mẹ nhớ: không sửa lỗi gay gắt, nói được là giỏi rồi.</p></div>
+   <div class="themes">${keys.map(k=>`<button class="${k===cur?"on":""}" onclick="spPick('${k}')">${k}</button>`).join("")}</div>
+   <div class="card" id="spCard"></div><div id="spStat"></div>`;
+}
+function spMode(m){SP.mode=m;SP.i=0;SP.res=null;SP.msg="";render()}
+function spPick(k){if(SP.mode==="word")SP.theme=k;else SP.grp=k;SP.i=0;SP.res=null;SP.msg="";render()}
+function spNext(d){const L=spList();SP.i=(SP.i+d+L.length)%L.length;SP.res=null;SP.msg="";SP.fin="";SP.part="";drawSp()}
+function bindDict(){
+  if(!DICT||DH)return;DH=true;
+  DICT.onPartial(({text})=>{SP.part=text||"";showHeard()});
+  DICT.onFinal(({text})=>{SP.fin=(SP.fin+" "+(text||"")).trim();SP.part="";showHeard()});
+  DICT.onState(({state})=>{
+    if(state==="listening"){SP.state="listening";SP.fin="";SP.part="";SP.res=null;SP.msg="";drawSp()}
+    else if(SP.state==="listening"){
+      SP.state="idle";const t=(SP.fin+" "+SP.part).trim();SP.part="";
+      if(t)grade(t);else{SP.msg="Em chưa nghe rõ, bé nói lại nhé.";drawSp()}
+    }
+  });
+}
+function showHeard(){const h=document.getElementById("spHeard");if(h)h.textContent=(SP.fin+" "+SP.part).trim()}
+function micClick(){
+  if(!DICT)return;
+  if(SP.state==="listening"){DICT.stop();return}
+  const p=DICT.start();
+  if(p&&p.catch)p.catch(e=>{SP.state="idle";SP.msg=(e&&e.code==="not_granted")?"Chưa cho phép micro. Chị gõ lại lời bé nói ở ô bên dưới nhé.":"Chưa bật được micro, chị thử bấm lại nhé.";drawSp()});
+}
+function typedGrade(){const v=document.getElementById("spType").value.trim();if(v)grade(v)}
+function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim()}
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?0:j}
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function sim(a,b){return 1-lev(a,b)/Math.max(a.length,b.length,1)}
+function localScore(target,heard){
+  const tw=nrm(target).split(" ").filter(Boolean),hw=nrm(heard).split(" ").filter(Boolean);
+  if(!hw.length)return {stars:1,praise:"Em chưa nghe ra tiếng, mình thử lại nhé.",tip:""};
+  const hit=tw.filter(w=>hw.some(h=>sim(w,h)>=0.6)).length,f=hit/tw.length;
+  const stars=f>=0.95?5:f>=0.75?4:f>=0.5?3:f>0?2:1;
+  const P=["Không sao, mình thử lại nhé!","Bé cố gắng lắm, thử thêm lần nữa nhé.","Bé nói được một phần rồi, giỏi lắm!","Gần đúng rồi, bé giỏi quá!","Tuyệt vời! Bé nói đúng rồi!"];
+  return {stars,praise:P[stars-1],tip:""};
+}
+async function grade(heard){
+  const target=spT();
+  SP.state="grading";SP.msg="";drawSp();
+  let r=null,ai=false;
+  if(SAMPLE){
+    try{
+      const v=await SAMPLE.json(`Bé 4–5 tuổi, người Việt, đang tập nói tiếng Anh từ đầu. Từ hoặc câu cần nói: "${target}". Máy nhận giọng nói nghe được: "${heard}". Máy nhận giọng trẻ nhỏ hay nghe sai, nên hãy chấm rộng rãi và coi từ gần âm là đúng. Chấm từ 1 đến 5 sao: 5 = nói đúng cả từ/câu; 4 = gần đúng hoặc thiếu nhẹ; 3 = đúng khoảng một nửa; 2 = đúng ít; 1 = chưa nghe ra. Trả về đúng một JSON: {"stars": số nguyên 1-5, "praise": "một câu khen ngắn, dịu dàng, tiếng Việt", "tip": "tối đa một gợi ý nhỏ cho ba mẹ bằng tiếng Việt, không chê và không bảo sửa gay gắt; để chuỗi rỗng nếu 5 sao"}`,{modelTier:"quick"});
+      const s=Math.round(+v.stars);
+      if(s>=1&&s<=5){r={stars:s,praise:String(v.praise||""),tip:String(v.tip||"")};ai=true}
+    }catch(e){}
+  }
+  if(!r)r=localScore(target,heard);
+  r.ai=ai;r.heard=heard;SP.res=r;SP.state="idle";
+  S.speak.push({date:today(),t:target,stars:r.stars,heard});if(S.speak.length>500)S.speak.shift();
+  if(SP.mode==="word"&&r.stars>=4){const w=wk(target);w.sp=(w.sp||0)+1;if(w.sp>=2)w.known=true}
+  save();drawSp();
+  if(r.stars>=4)setTimeout(()=>say("Great job!"),400);
+}
+function drawSp(){
+  const el=document.getElementById("spCard");if(!el)return;
+  const L=spList(),c=L[SP.i%L.length],lis=SP.state==="listening",gr=SP.state==="grading",r=SP.res;
+  el.innerHTML=`<div class="flash"><div class="em">${c[1]}</div><div class="wd" style="font-size:${SP.mode==="sent"?30:44}px">${esc(c[0])}</div><div class="vi">${esc(c[2])}</div>
+   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" onclick="say(spT(),false)">🔊 Nghe mẫu</button><button class="btn alt" onclick="say(spT(),true)">🐢 Nghe chậm</button></div>
+   ${DICT?`<div style="margin:16px 0 4px"><button class="mic ${lis?"on":""}" onclick="micClick()" ${gr?"disabled":""}>${lis?"⏹":"🎤"}</button>
+     <div style="color:var(--m);font-size:15px">${lis?"Đang nghe… bé nói đi nào! (nói xong bấm lần nữa)":gr?"AI đang chấm điểm…":"Bấm micro rồi cho bé nói"}</div></div>`
+   :`<p class="tip" style="margin-top:12px;text-align:left">Máy này chưa dùng được micro. Chị nghe bé nói rồi gõ lại ở ô bên dưới, AI vẫn chấm điểm được.</p>`}
+   <div class="heard" id="spHeard"></div>
+   ${SP.msg?`<p style="color:var(--o)">${esc(SP.msg)}</p>`:""}
+   ${r?`<div class="stars">${"⭐".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div>
+     <div class="res"><b>${esc(r.praise)}</b>${r.tip?`<br><span style="font-size:15px">💡 ${esc(r.tip)}</span>`:""}
+     <br><span style="font-size:13px;color:var(--m)">${r.ai?"AI chấm":"Chấm nhanh trên máy (AI chưa dùng được)"} · máy nghe được: “${esc(r.heard)}”</span></div>`:""}
+   <div class="row" style="justify-content:center;margin-top:14px">
+    <button class="btn alt" onclick="spNext(-1)">◀ Trước</button><span>${SP.i%L.length+1}/${L.length}</span><button class="btn" onclick="spNext(1)">Tiếp ▶</button></div>
+   <details style="margin-top:12px;text-align:left"><summary>⌨️ Gõ lại lời bé nói (nếu micro nghe không ra)</summary><div>
+    <input id="spType" placeholder="VD: cat" style="margin-bottom:8px"><button class="btn sm" onclick="typedGrade()">Chấm điểm</button></div></details></div>`;
+  showHeard();
+  const st=document.getElementById("spStat");
+  if(st){const t=S.speak.filter(x=>x.date===today()),a=t.length?(t.reduce((s,x)=>s+x.stars,0)/t.length).toFixed(1):"–";
+    st.innerHTML=`<div class="card"><div class="stats"><div class="stat"><b>${t.length}</b><span>lần tập nói hôm nay</span></div><div class="stat"><b>${a}</b><span>sao trung bình hôm nay</span></div><div class="stat"><b>${S.speak.length}</b><span>tổng số lần tập nói</span></div></div></div>`}
+}
+
+/* ============ TRA CỨU ============ */
+function vRef(){
+  const st=stageOf(curMonths());
+  return `<div class="card srch"><input id="q" placeholder="🔍 Gõ để tìm (ví dụ: phonics, Big Wheel, Heinemann...)" oninput="filt()"></div>
+  <div id="refBody">
+  <details class="r" ${""}><summary>🧭 Nguyên tắc cốt lõi cho ba mẹ</summary><div><ul>${PRINCIPLES.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div></details>
+  ${[1,2,3].map(n=>`<details class="r" ${n===st?"open":""}><summary>${n===st?"⭐ ":""}${STAGES[n].name}</summary><div>
+   <p><b>Mục tiêu:</b> ${STAGES[n].goal}</p>
+   <ul>${REF[n].fw.map(x=>"<li>"+x+"</li>").join("")}</ul>
+   <h3>Thời khóa biểu mẫu</h3>
+   <table><tr><th>Buổi</th><th>Hoạt động</th><th>Học liệu</th></tr>${REF[n].tt.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
+   ${n===3?`<h3>Quy trình 4 bước “Bật nói & Kể chuyện” với video Heinemann GK</h3><ol>${FOUR_STEPS.map(s=>`<li><b>${s[0]}:</b> ${s[1]}</li>`).join("")}</ol>`:""}
+  </div></details>`).join("")}
+  <details class="r"><summary>🗓️ Thời khóa biểu 7 ngày trong tuần (45–60 phút/ngày)</summary><div>
+   <table><tr><th>Thứ</th><th>Sáng</th><th>Chiều</th><th>Tối</th></tr>${[1,2,3,4,5,6,0].map(i=>`<tr><td>${WEEK[i].d}</td><td>${WEEK[i].m}</td><td>${WEEK[i].a}</td><td>${WEEK[i].e}</td></tr>`).join("")}</table></div></details>
+  <details class="r"><summary>🎒 Học liệu & ứng dụng</summary><div>
+   ${MATERIALS.map(m=>`<h3>${m[0]}</h3><p style="margin:0">${m[1]}</p>`).join("")}
+   <p style="margin-top:12px"><b>Link tải tài liệu</b> nằm trong 2 file gốc:</p>
+   <ul><li><a href="${DOC1}" target="_blank">Khung chương trình Kindergarten</a></li><li><a href="${DOC2}" target="_blank">Hướng dẫn học tiếng Anh cho bé (bắt đầu từ số 0)</a></li></ul></div></details>
+  </div>`;
+}
+function filt(){
+  const q=document.getElementById("q").value.toLowerCase().trim();
+  document.querySelectorAll("#refBody details.r").forEach(d=>{
+    const hit=!q||d.textContent.toLowerCase().includes(q);
+    d.style.display=hit?"":"none";if(q&&hit)d.open=true;
+  });
+}
+
+/* ============ THEO DÕI ============ */
+function lastDays(n){const a=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);a.push(today(d))}return a}
+function dayMinutes(d){return S.logs.filter(l=>l.date===d).reduce((s,l)=>s+(+l.min||0),0)}
+function dayActive(d){return dayMinutes(d)>0||Object.values(S.checks[d]||{}).some(Boolean)}
+function streak(){let n=0;const d=new Date();if(!dayActive(today(d)))d.setDate(d.getDate()-1);while(dayActive(today(d))){n++;d.setDate(d.getDate()-1)}return n}
+function vTrack(){
+  const days=lastDays(14),mins=days.map(dayMinutes),mx=Math.max(30,...mins);
+  const wk7=lastDays(7).filter(dayActive).length;
+  const known=Object.values(S.words).filter(w=>w.known).length;
+  const total=Object.values(THEMES).reduce((s,l)=>s+l.length,0);
+  const recent=S.logs.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const withM=recent.filter(l=>l.mimic!==""&&l.mimic!=null).slice(0,5);
+  const avg=withM.length?Math.round(withM.reduce((s,l)=>s+ +l.mimic,0)/withM.length):null;
+  return `<div class="card"><h2>Tổng quan</h2><div class="stats">
+   <div class="stat"><b>${streak()}</b><span>ngày học liên tiếp 🔥</span></div>
+   <div class="stat"><b>${wk7}/7</b><span>ngày học tuần này</span></div>
+   <div class="stat"><b>${S.logs.reduce((s,l)=>s+(+l.min||0),0)}</b><span>tổng số phút đã ghi</span></div>
+   <div class="stat"><b>${known}/${total}</b><span>từ bé đã biết</span></div>
+   <div class="stat"><b>${avg===null?"–":avg+"%"}</b><span>nhại theo (5 lần gần nhất)</span></div>
+   <div class="stat"><b>${S.speak.length?(S.speak.slice(-10).reduce((s,x)=>s+x.stars,0)/Math.min(10,S.speak.length)).toFixed(1):"–"}⭐</b><span>điểm tập nói (10 lần gần nhất)</span></div></div>
+   <h3>Số phút học 14 ngày qua</h3>
+   <div class="chart">${mins.map(m=>`<div class="${m?"":"z"}" style="height:${Math.max(3,m/mx*100)}%" title="${m} phút"></div>`).join("")}</div>
+   <div class="chart-l">${days.map(d=>`<span>${+d.slice(8)}</span>`).join("")}</div></div>
+  <div class="card"><h2>📝 Ghi nhật ký buổi học</h2>
+   <label>Ngày</label><input type="date" id="ld" value="${today()}">
+   <label>Bé học bao nhiêu phút?</label><input type="number" id="lm" min="0" max="240" placeholder="VD: 30">
+   <label>Bé nhại theo được khoảng bao nhiêu %?</label>
+   <select id="lp"><option value="">(chưa đánh giá)</option>${[0,10,20,30,40,50,60,70,80,90,100].map(v=>`<option>${v}</option>`).join("")}</select>
+   <label>Bé nói được gì mới? Điều bố mẹ để ý</label><textarea id="ln" rows="3" placeholder="VD: Bé tự hát được “Twinkle Twinkle”, nói “apple” khi thấy quả táo..."></textarea>
+   <div style="margin-top:10px"><button class="btn" onclick="addLog()">Lưu nhật ký</button></div></div>
+  <div class="card"><h2>Nhật ký gần đây</h2>
+   ${recent.length?recent.slice(0,30).map(l=>`<div class="log"><b>${l.date.split("-").reverse().join("/")}</b> · ${l.min||0} phút${l.mimic!==""&&l.mimic!=null?" · nhại "+l.mimic+"%":""}<br>${esc(l.note||"")}
+     <br><button class="btn warn sm" onclick="delLog(${S.logs.indexOf(l)})">Xóa</button></div>`).join(""):"<p style='color:var(--m)'>Chưa có nhật ký nào. Chị ghi buổi học đầu tiên nhé.</p>"}</div>
+  <div class="card"><h2>⚙️ Thông tin bé & sao lưu</h2>
+   <label>Tên bé</label><input id="sn" value="${esc(S.name)}">
+   <label>Tuổi hiện tại (tháng)</label><input id="sm" type="number" min="24" max="84" value="${curMonths()}">
+   <p style="font-size:14px;color:var(--m);margin:4px 0">Tháng tuổi sẽ tự tăng theo thời gian. Mốc 54 tháng và 60 tháng sẽ tự đổi giai đoạn.</p>
+   <div class="row" style="margin-top:8px"><button class="btn" onclick="saveSet()">Lưu thông tin</button>
+   <button class="btn alt" onclick="exportData()">⬇️ Sao lưu (chép dữ liệu)</button>
+   <button class="btn alt" onclick="pasteImport()">⬆️ Khôi phục từ ô dán</button></div>
+   <textarea id="bk" rows="3" placeholder="Dữ liệu sao lưu hiện ở đây. Muốn khôi phục thì dán đoạn đã sao chép vào rồi bấm Khôi phục." style="margin-top:8px"></textarea>
+   <p id="bkm" style="font-size:14px;color:var(--g);margin:4px 0"></p>
+   <p style="font-size:14px;color:var(--m)">Dữ liệu lưu trên chính trình duyệt của máy này. Đổi máy hoặc xóa dữ liệu trình duyệt thì cần file sao lưu.</p></div>`;
+}
+function addLog(){
+  const date=document.getElementById("ld").value||today(),min=document.getElementById("lm").value,mimic=document.getElementById("lp").value,note=document.getElementById("ln").value.trim();
+  if(!min&&!note&&mimic===""){alert("Chị nhập số phút hoặc ghi chú giúp em nhé.");return}
+  S.logs.push({date,min:+min||0,mimic,note});save();render();
+}
+function delLog(i){if(confirm("Xóa dòng nhật ký này?")){S.logs.splice(i,1);save();render()}}
+function saveSet(){
+  const m=parseInt(document.getElementById("sm").value)||48;
+  S.name=document.getElementById("sn").value.trim()||"Bé";S.months=m;S.setDate=today();save();render();
+}
+function exportData(){
+  const txt=JSON.stringify(S);
+  const box=document.getElementById("bk");box.value=txt;box.select();
+  try{navigator.clipboard.writeText(txt).then(()=>alertMsg("Đã chép dữ liệu. Chị dán vào Ghi chú hoặc Zalo của mình để giữ.")).catch(()=>alertMsg("Chị bấm giữ vào khung bên dưới, chọn Sao chép nhé."))}catch(e){alertMsg("Chị bấm giữ vào khung bên dưới, chọn Sao chép nhé.")}
+}
+function alertMsg(t){document.getElementById("bkm").textContent=t}
+function pasteImport(){
+  try{const d=JSON.parse(document.getElementById("bk").value);if(!d.logs||!d.checks)throw 0;S=d;save();render();
+    }catch(x){alertMsg("Chưa đúng dữ liệu sao lưu. Chị dán lại đoạn đã sao chép nhé.")}
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    try{const d=JSON.parse(r.result);if(!d.logs||!d.checks)throw 0;
+      if(confirm("Dữ liệu hiện tại sẽ được thay bằng file sao lưu. Chị đồng ý không?")){S=d;save();render()}}
+    catch(x){alert("File này không đúng file sao lưu của app.")}
+  };r.readAsText(f);
+}
+
+/* ============ CHUYỂN MỐC ============ */
+function vMove(){
+  const m=curMonths(),st=stageOf(m);
+  return `<div class="card"><h2>Bé đang ở: ${STAGES[st].name}</h2>
+   <p style="margin:0">Đây là bảng soát nhanh theo 2 file chương trình. Em chỉ gợi ý để chị tham khảo, chị và cô giáo quyết định theo thực tế bé nhé.</p></div>
+  ${[1,2,3].map(n=>{
+    const R=READY[n],ck=S.ready[n]||{},c=R.items.filter((_,i)=>ck[i]).length;
+    return `<div class="card" ${n!==st?'style="opacity:.8"':""}><h2>${n===st?"⭐ ":""}${R.title}</h2>
+     <div class="bar" style="margin-bottom:8px"><i style="width:${c/R.items.length*100}%"></i></div>
+     ${R.items.map((t,i)=>`<div class="task ${ck[i]?"done":""}" onclick="rd(${n},${i})"><div class="chk">${ck[i]?"✓":""}</div><div>${t}</div></div>`).join("")}
+     <p style="margin:0;color:var(--m)">${c===R.items.length?(n<3?"🎉 Bé đã sẵn sàng. Chị cho bé sang giai đoạn tiếp theo nhé.":"🎉 Bé đã hoàn thành mục tiêu giai đoạn 3!"):"Đã đạt "+c+"/"+R.items.length+" mục."}</p></div>`;
+  }).join("")}`;
+}
+function rd(n,i){S.ready[n]=S.ready[n]||{};S.ready[n][i]=!S.ready[n][i];save();render()}
+
+render();
+try{if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")}catch(e){}
+</script>
+</body>
+</html>
