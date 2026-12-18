@@ -90,6 +90,7 @@ label{font-weight:600;font-size:15px;display:block;margin:8px 0 3px}
 .stars{font-size:44px;letter-spacing:4px}
 .res{background:var(--g2);border-radius:14px;padding:10px 12px;margin-top:8px;text-align:left}
 @media(min-width:600px){body{font-size:18px}}
+.ipa{font-size:22px;color:var(--m);margin:2px 0 6px;font-family:"Segoe UI","Noto Sans","Arial Unicode MS",sans-serif}
 </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function speak(text,slow){
   if(!("speechSynthesis" in window))return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.6:0.8;u.pitch=1.1;
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.4:0.8;u.pitch=1.1;
   const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;
   speechSynthesis.speak(u);
 }
@@ -298,7 +299,7 @@ function playInit(){
 function wk(w){return S.words[w]||(S.words[w]={ok:0,known:false})}
 function cards(a){
   const L=THEMES[P.theme],c=L[P.i%L.length],k=(S.words[c[0]]||{}).known;
-  a.innerHTML=`<div class="card flash"><div class="em">${c[1]}</div><div class="wd">${c[0]}</div><div class="vi">${c[2]}</div>
+  a.innerHTML=`<div class="card flash"><div class="em">${c[1]}</div><div class="wd">${c[0]}</div>${ipaOf(c[0])}<div class="vi">${c[2]}</div>
    <div class="row" style="justify-content:center;margin-top:10px">
     <button class="btn" onclick="speak('${c[0]}')">🔊 Nghe</button>
     <button class="btn alt" onclick="speak('${c[0]}',true)">🐢 Nghe chậm</button></div>
@@ -348,6 +349,8 @@ function abc(a){
 }
 
 /* ============ TẬP NÓI (có AI chấm) ============ */
+const IPA={"cat":"kæt","dog":"dɔːɡ","bird":"bɜːrd","fish":"fɪʃ","rabbit":"ˈræbɪt","duck":"dʌk","cow":"kaʊ","pig":"pɪɡ","elephant":"ˈelɪfənt","monkey":"ˈmʌŋki","mouse":"maʊs","panda":"ˈpændə","red":"red","blue":"bluː","yellow":"ˈjeloʊ","green":"ɡriːn","orange":"ˈɔːrɪndʒ","orange fruit":"ˈɔːrɪndʒ","purple":"ˈpɜːrpəl","black":"blæk","white":"waɪt","apple":"ˈæpəl","banana":"bəˈnænə","grapes":"ɡreɪps","strawberry":"ˈstrɔːberi","watermelon":"ˈwɔːtərmelən","pineapple":"ˈpaɪnæpəl","mango":"ˈmæŋɡoʊ","pear":"per","peach":"piːtʃ","lemon":"ˈlemən","cherry":"ˈtʃeri","mommy":"ˈmɑːmi","daddy":"ˈdædi","baby":"ˈbeɪbi","grandma":"ˈɡrænmɑː","grandpa":"ˈɡrænpɑː","boy":"bɔɪ","girl":"ɡɜːrl","eyes":"aɪz","ear":"ɪr","nose":"noʊz","mouth":"maʊθ","hand":"hænd","foot":"fʊt","head":"hed","hair":"her","tooth":"tuːθ","leg":"leɡ","arm":"ɑːrm","run":"rʌn","jump":"dʒʌmp","clap":"klæp","sleep":"sliːp","eat":"iːt","drink":"drɪŋk","sing":"sɪŋ","swim":"swɪm","walk":"wɔːk","dance":"dæns","read":"riːd","draw":"drɔː","cry":"kraɪ","laugh":"læf","wash":"wɑːʃ","throw":"θroʊ","one":"wʌn","two":"tuː","three":"θriː","four":"fɔːr","five":"faɪv","six":"sɪks","seven":"ˈsevən","eight":"eɪt","nine":"naɪn","ten":"ten","milk":"mɪlk","water":"ˈwɔːtər","rice":"raɪs","bread":"bred","egg":"eɡ","cake":"keɪk","ice cream":"ˌaɪs ˈkriːm","juice":"dʒuːs","carrot":"ˈkærət","tomato":"təˈmeɪtoʊ","potato":"pəˈteɪtoʊ","corn":"kɔːrn","ball":"bɔːl","doll":"dɑːl","teddy bear":"ˈtedi ber","car":"kɑːr","book":"bʊk","pencil":"ˈpensəl","bag":"bæɡ","crayon":"ˈkreɪɑːn","balloon":"bəˈluːn","kite":"kaɪt","block":"blɑːk","drum":"drʌm","bed":"bed","chair":"tʃer","door":"dɔːr","window":"ˈwɪndoʊ","lamp":"læmp","cup":"kʌp","spoon":"spuːn","bowl":"boʊl","toothbrush":"ˈtuːθbrʌʃ","soap":"soʊp","TV":"ˌtiː ˈviː","clock":"klɑːk","shirt":"ʃɜːrt","pants":"pænts","dress":"dres","shoes":"ʃuːz","socks":"sɑːks","hat":"hæt","coat":"koʊt","glasses":"ˈɡlæsɪz","bus":"bʌs","train":"treɪn","plane":"pleɪn","boat":"boʊt","bike":"baɪk","truck":"trʌk","taxi":"ˈtæksi","helicopter":"ˈhelɪkɑːptər","fire truck":"ˈfaɪər trʌk","sun":"sʌn","moon":"muːn","star":"stɑːr","star shape":"stɑːr","cloud":"klaʊd","rain":"reɪn","snow":"snoʊ","tree":"triː","flower":"ˈflaʊər","rainbow":"ˈreɪnboʊ","wind":"wɪnd","happy":"ˈhæpi","sad":"sæd","angry":"ˈæŋɡri","sleepy":"ˈsliːpi","scared":"skerd","surprised":"sərˈpraɪzd","hungry":"ˈhʌŋɡri","love":"lʌv","circle":"ˈsɜːrkəl","square":"skwer","triangle":"ˈtraɪæŋɡəl","heart":"hɑːrt","diamond":"ˈdaɪmənd","horse":"hɔːrs","sheep":"ʃiːp","chicken":"ˈtʃɪkɪn","frog":"frɔːɡ","bear":"ber","lion":"ˈlaɪən","tiger":"ˈtaɪɡər","giraffe":"dʒəˈræf","snake":"sneɪk","butterfly":"ˈbʌtərflaɪ","turtle":"ˈtɜːrtəl","bee":"biː","Hello!":"həˈloʊ","Good morning!":"ɡʊd ˈmɔːrnɪŋ","Goodbye!":"ɡʊd ˈbaɪ","Thank you!":"ˈθæŋk juː","Good night!":"ɡʊd ˈnaɪt","I am happy.":"aɪ æm ˈhæpi","I like apples.":"aɪ laɪk ˈæpəlz","I like my dog.":"aɪ laɪk maɪ dɔːɡ","I see a cat.":"aɪ siː ə kæt","I have a ball.":"aɪ hæv ə bɔːl","This is my mom.":"ðɪs ɪz maɪ mɑːm","I can jump.":"aɪ kæn dʒʌmp","I can run.":"aɪ kæn rʌn","What is this?":"wʌt ɪz ðɪs","It is a banana.":"ɪt ɪz ə bəˈnænə","Where is the cat?":"wer ɪz ðə kæt","I am five.":"aɪ æm faɪv","Can you jump?":"kæn juː dʒʌmp","Yes, I can!":"jes aɪ kæn","It is red.":"ɪt ɪz red","Blue sky.":"bluː skaɪ","I see two ducks.":"aɪ siː tuː dʌks","One, two, three.":"wʌn tuː θriː","Three red apples.":"θriː red ˈæpəlz"};
+function ipaOf(t){return IPA[t]?`<div class="ipa">/${IPA[t]}/</div>`:""}
 const SENTENCES={
  "Chào hỏi":[["Hello!","👋","Xin chào"],["Good morning!","🌅","Chào buổi sáng"],["Goodbye!","👋","Tạm biệt"],["Thank you!","🙏","Cảm ơn"],["Good night!","🌙","Chúc ngủ ngon"],["I am happy.","😀","Con vui"]],
  "Em thích / em có":[["I like apples.","🍎","Con thích táo"],["I like my dog.","🐶","Con thích chó của con"],["I see a cat.","🐱","Con thấy một con mèo"],["I have a ball.","⚽","Con có một quả bóng"],["This is my mom.","👩","Đây là mẹ của con"],["I can jump.","🤸","Con biết nhảy"],["I can run.","🏃","Con biết chạy"]],
@@ -429,7 +432,7 @@ function spList(){
 }
 function spT(){const L=spList();return L[SP.i%L.length][0]}
 function say(t,slow){
-  if(TTS){try{TTS.speak(t,{language:"en",rate:slow?0.75:0.9}).catch(()=>speak(t,slow));return}catch(e){}}
+  if(TTS){try{TTS.speak(t,{language:"en",rate:slow?0.45:0.9}).catch(()=>speak(t,slow));return}catch(e){}}
   speak(t,slow);
 }
 function vSpeak(){
@@ -503,7 +506,7 @@ async function grade(heard){
 function drawSp(){
   const el=document.getElementById("spCard");if(!el)return;
   const L=spList(),c=L[SP.i%L.length],lis=SP.state==="listening",gr=SP.state==="grading"||!!SP.busy,r=SP.res;
-  el.innerHTML=`<div class="flash"><div class="em">${c[1]}</div><div class="wd" style="font-size:${SP.mode==="sent"?30:44}px">${esc(c[0])}</div><div class="vi">${esc(c[2])}</div>
+  el.innerHTML=`<div class="flash"><div class="em">${c[1]}</div><div class="wd" style="font-size:${SP.mode==="sent"?30:44}px">${esc(c[0])}</div>${ipaOf(c[0])}<div class="vi">${esc(c[2])}</div>
    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" onclick="say(spT(),false)">🔊 Nghe mẫu</button><button class="btn alt" onclick="say(spT(),true)">🐢 Nghe chậm</button></div>
    ${DICT?`<div style="margin:16px 0 4px"><button class="mic ${lis?"on":""}" onclick="micClick()" ${gr?"disabled":""}>${lis?"⏹":"🎤"}</button>
      <div style="color:var(--m);font-size:15px">${lis?"Đang nghe… bé nói đi nào! (nói xong bấm lần nữa)":SP.busy?"AI đang nghe bé nói…":gr?"AI đang chấm điểm…":"Bấm micro rồi cho bé nói"}</div>     ${(DICT&&DICT.rec&&!SAMPLE)?`<div style="margin-top:8px"><button class="btn sm alt" onclick="warmAI()">⬇️ Tải AI về máy trước (nên dùng wifi)</button><div style="font-size:13px;color:var(--m)" id="aiNote">${esc(AI_TXT)}</div></div>`:""}</div>`
